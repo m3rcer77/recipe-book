@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { ALL } from '../../../shared/config/constants'
-import type { CategoryFilter } from '../../../entities/category/model/categories'
+import type { CategoryFilter } from '../../../entities/category/model/types'
 import type { DifficultyFilter, RecipeFilters } from './types'
 
 /** Состояние поиска и фильтров, общее для главной и каталога. */

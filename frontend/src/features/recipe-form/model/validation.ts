@@ -1,5 +1,3 @@
-import { CATEGORIES } from '../../../entities/category/model/categories'
-import type { Category } from '../../../entities/category/model/categories'
 import type { Difficulty, IngredientItem, Recipe, RecipeInput } from '../../../entities/recipe/model/types'
 
 export const EMOJI_OPTIONS = ['🍽️', '🍝', '🥞', '🍗', '🍫', '🥗', '🍲', '🍰', '🍳', '🍕', '🥘', '🥪']
@@ -9,7 +7,8 @@ export type RecipeFormValues = {
   title: string
   description: string
   emoji: string
-  category: Category | ''
+  /** id выбранной категории строкой (значение выпадающего списка); пусто — не выбрана */
+  categoryId: string
   cookingTime: string
   difficulty: Difficulty
   calories: string
@@ -25,7 +24,7 @@ export function emptyValues(): RecipeFormValues {
     title: '',
     description: '',
     emoji: EMOJI_OPTIONS[0],
-    category: '',
+    categoryId: '',
     cookingTime: '',
     difficulty: 'Легко',
     calories: '',
@@ -39,10 +38,10 @@ export function valuesFromRecipe(recipe: Recipe): RecipeFormValues {
     title: recipe.title,
     description: recipe.description,
     emoji: recipe.emoji,
-    category: recipe.category,
+    categoryId: String(recipe.categoryId),
     cookingTime: String(recipe.cookingTime),
     difficulty: recipe.difficulty,
-    calories: String(recipe.calories),
+    calories: recipe.calories === null ? '' : String(recipe.calories),
     ingredients: recipe.ingredients.map((item) => ({ ...item })),
     steps: [...recipe.steps],
   }
@@ -71,7 +70,7 @@ export function validateRecipeForm(values: RecipeFormValues): FormErrors {
   else if (description.length < 10) errors.description = 'Опишите блюдо подробнее (минимум 10 символов)'
   else if (description.length > 300) errors.description = 'Описание слишком длинное (максимум 300 символов)'
 
-  if (!values.category || !CATEGORIES.includes(values.category)) errors.category = 'Выберите категорию'
+  if (!values.categoryId) errors.categoryId = 'Выберите категорию'
 
   const timeError = validateNumber(values.cookingTime, 1, 600, 'Укажите время приготовления', 'мин')
   if (timeError) errors.cookingTime = timeError
@@ -109,7 +108,7 @@ export function toRecipeInput(values: RecipeFormValues): RecipeInput {
     title: values.title.trim(),
     description: values.description.trim(),
     emoji: values.emoji,
-    category: values.category as Category,
+    categoryId: Number(values.categoryId),
     cookingTime: Number(values.cookingTime),
     difficulty: values.difficulty,
     calories: Number(values.calories),

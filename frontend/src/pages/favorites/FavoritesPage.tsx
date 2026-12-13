@@ -6,8 +6,13 @@ import { useFavorites } from '../../features/favorites/model/FavoritesContext'
 import { RecipeList } from '../../features/recipe-list/ui/RecipeList'
 
 export function FavoritesPage() {
-  const { recipes, status, error, reload } = useRecipes()
-  const { ids } = useFavorites()
+  const { recipes, status: recipesStatus, error: recipesError, reload: reloadRecipes } = useRecipes()
+  const { ids, status: favoritesStatus, error: favoritesError, reload: reloadFavorites } = useFavorites()
+  // Сначала нужны рецепты, затем список избранного — показываем состояние того запроса, который ещё не удался
+  const recipesReady = recipesStatus === 'success'
+  const status = recipesReady ? favoritesStatus : recipesStatus
+  const error = recipesReady ? favoritesError : recipesError
+  const retry = recipesReady ? reloadFavorites : reloadRecipes
   const favoriteRecipes = useMemo(() => recipes.filter((r) => ids.includes(r.id)), [recipes, ids])
 
   return (
@@ -22,7 +27,7 @@ export function FavoritesPage() {
         recipes={favoriteRecipes}
         status={status}
         error={error}
-        onRetry={reload}
+        onRetry={retry}
         emptyTitle="В избранном пока пусто"
         emptyText="Нажмите на сердечко у рецепта, чтобы сохранить его здесь."
         emptyAction={<Button component={Link} to="/recipes" variant="contained">Выбрать рецепты</Button>}

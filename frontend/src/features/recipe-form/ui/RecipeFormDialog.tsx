@@ -15,8 +15,7 @@ import {
 import AddRoundedIcon from '@mui/icons-material/AddRounded'
 import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded'
 import { SlideUpTransition } from '../../../shared/ui/transitions'
-import { CATEGORIES } from '../../../entities/category/model/categories'
-import type { Category } from '../../../entities/category/model/categories'
+import { useCategories } from '../../../entities/category/model/CategoriesContext'
 import { DIFFICULTIES } from '../../../entities/recipe/model/types'
 import type { Difficulty, RecipeInput } from '../../../entities/recipe/model/types'
 import { useRecipeForm } from '../model/useRecipeForm'
@@ -52,6 +51,7 @@ export function RecipeFormDialog({ open, onClose, ...formProps }: Props) {
 function RecipeForm({ title, submitLabel, initial, onClose, onSubmit }: Omit<Props, 'open'>) {
   const form = useRecipeForm(initial, (values) => onSubmit(toRecipeInput(values)))
   const { values, setField } = form
+  const { categories } = useCategories()
 
   return (
     <form noValidate onSubmit={form.handleSubmit} className="dialog-form">
@@ -87,12 +87,12 @@ function RecipeForm({ title, submitLabel, initial, onClose, onSubmit }: Omit<Pro
             label="Категория"
             required
             fullWidth
-            value={values.category}
-            onChange={(e) => setField('category', e.target.value as Category)}
-            {...form.fieldProps('category')}
+            value={values.categoryId}
+            onChange={(e) => setField('categoryId', e.target.value)}
+            {...form.fieldProps('categoryId')}
           >
-            {CATEGORIES.map((category) => (
-              <MenuItem key={category} value={category}>{category}</MenuItem>
+            {categories.map((category) => (
+              <MenuItem key={category.id} value={String(category.id)}>{category.name}</MenuItem>
             ))}
           </TextField>
           <TextField

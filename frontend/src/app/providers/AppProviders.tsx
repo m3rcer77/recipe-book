@@ -4,6 +4,7 @@ import { theme } from '../theme'
 import { ToastProvider } from '../../shared/ui/ToastProvider'
 import { AuthProvider } from '../../entities/session/model/AuthContext'
 import { UserProvider } from '../../entities/user/model/UserContext'
+import { CategoriesProvider } from '../../entities/category/model/CategoriesContext'
 import { RecipesProvider } from '../../entities/recipe/model/RecipesContext'
 import { FavoritesProvider } from '../../features/favorites/model/FavoritesContext'
 
@@ -15,9 +16,11 @@ export function AppProviders({ children }: { children: ReactNode }) {
       <ToastProvider>
         <AuthProvider>
           <UserProvider>
-            <RecipesProvider>
-              <FavoritesProvider>{children}</FavoritesProvider>
-            </RecipesProvider>
+            <CategoriesProvider>
+              <RecipesProvider>
+                <FavoritesProvider>{children}</FavoritesProvider>
+              </RecipesProvider>
+            </CategoriesProvider>
           </UserProvider>
         </AuthProvider>
       </ToastProvider>

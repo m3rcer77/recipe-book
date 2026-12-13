@@ -13,7 +13,8 @@ import { useToast } from '../../shared/ui/ToastProvider'
 import { getErrorMessage } from '../../shared/lib/errors'
 import { formatMinutes } from '../../shared/lib/format'
 import { useRecipes } from '../../entities/recipe/model/RecipesContext'
-import { useRequireAuth } from '../../entities/session/model/useRequireAuth'
+import { useAuth } from '../../entities/session/model/AuthContext'
+import { canModifyRecipe } from '../../entities/session/model/permissions'
 import type { Recipe, RecipeInput } from '../../entities/recipe/model/types'
 import { FavoriteButton } from '../../features/favorites/ui/FavoriteButton'
 import { RecipeFormDialog } from '../../features/recipe-form/ui/RecipeFormDialog'
@@ -49,8 +50,10 @@ export function RecipeDetailsPage() {
 function RecipeContent({ recipe }: { recipe: Recipe }) {
   const navigate = useNavigate()
   const toast = useToast()
-  const requireAuth = useRequireAuth()
+  const { user } = useAuth()
   const { updateRecipe, deleteRecipe } = useRecipes()
+  // Кнопки изменения видны только автору рецепта и администратору (backend проверяет это же правило)
+  const canModify = canModifyRecipe(user, recipe)
   const [editOpen, setEditOpen] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -84,18 +87,25 @@ function RecipeContent({ recipe }: { recipe: Recipe }) {
       <section className="detail-hero">
         <div className="detail-emoji">{recipe.emoji}</div>
         <div className="detail-info">
-          <Chip label={recipe.category} className="category-chip" />
+          <Stack direction="row" spacing={1}>
+            <Chip label={recipe.category} className="category-chip" />
+            {user !== null && recipe.authorId === user.id && <Chip label="Ваш рецепт" variant="outlined" />}
+          </Stack>
           <Typography variant="h2">{recipe.title}</Typography>
           <Typography className="detail-description">{recipe.description}</Typography>
           <Stack direction="row" spacing={2} className="detail-meta">
             <span><AccessTimeRoundedIcon /> {formatMinutes(recipe.cookingTime)}</span>
-            <span>{recipe.calories} ккал</span>
+            {recipe.calories !== null && <span>{recipe.calories} ккал</span>}
             <span>{recipe.difficulty}</span>
           </Stack>
           <Stack direction="row" spacing={1.5} useFlexGap flexWrap="wrap">
             <FavoriteButton recipeId={recipe.id} variant="button" />
-            <Button variant="outlined" startIcon={<EditRoundedIcon />} onClick={() => requireAuth(() => setEditOpen(true))}>Редактировать</Button>
-            <Button variant="outlined" color="error" startIcon={<DeleteOutlineRoundedIcon />} onClick={() => requireAuth(() => setConfirmOpen(true))}>Удалить</Button>
+            {canModify && (
+              <>
+                <Button variant="outlined" startIcon={<EditRoundedIcon />} onClick={() => setEditOpen(true)}>Редактировать</Button>
+                <Button variant="outlined" color="error" startIcon={<DeleteOutlineRoundedIcon />} onClick={() => setConfirmOpen(true)}>Удалить</Button>
+              </>
+            )}
           </Stack>
         </div>
       </section>

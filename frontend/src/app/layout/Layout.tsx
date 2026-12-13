@@ -58,7 +58,7 @@ export function Layout() {
         </Toolbar>
       </AppBar>
       <main><Container maxWidth="lg"><Outlet /></Container></main>
-      <footer className="footer"><Container maxWidth="lg">Книга рецептов · Лабораторная работа №4</Container></footer>
+      <footer className="footer"><Container maxWidth="lg">Книга рецептов · Лабораторная работа №5</Container></footer>
     </>
   )
 }

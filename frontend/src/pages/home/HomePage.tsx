@@ -13,6 +13,8 @@ export function HomePage() {
   const { recipes, status, error, reload } = useRecipes()
   const { filters, setQuery, setCategory, isActive, reset } = useRecipeFilters()
   const filtered = useMemo(() => filterRecipes(recipes, filters), [recipes, filters])
+  const averageTime =
+    recipes.length > 0 ? Math.round(recipes.reduce((sum, r) => sum + r.cookingTime, 0) / recipes.length) : null
 
   return (
     <div className="page home-page">
@@ -33,8 +35,8 @@ export function HomePage() {
         </div>
         <div className="hero-art">
           <div className="hero-plate">🥗</div>
-          <div className="floating-card top">⭐ 4.9<br /><small>рейтинг рецептов</small></div>
-          <div className="floating-card bottom">⏱ 20 мин<br /><small>среднее время</small></div>
+          <div className="floating-card top">📚 {recipes.length}<br /><small>рецептов в книге</small></div>
+          <div className="floating-card bottom">⏱ {averageTime === null ? '—' : `${averageTime} мин`}<br /><small>среднее время</small></div>
         </div>
       </section>
 
