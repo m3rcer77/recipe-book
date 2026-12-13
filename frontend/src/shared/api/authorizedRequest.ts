@@ -54,7 +54,7 @@ export async function authorizedRequest<T>(path: string, options: RequestOptions
     const refreshed = await refreshSession()
     if (!refreshed) {
       onSessionExpired?.()
-      throw error
+      throw new ApiError(401, 'Сессия истекла. Войдите в аккаунт снова.')
     }
     return apiRequest<T>(path, { ...options, token: tokenStorage.getAccess() })
   }

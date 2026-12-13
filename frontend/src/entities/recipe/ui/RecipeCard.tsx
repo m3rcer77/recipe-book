@@ -26,7 +26,7 @@ export function RecipeCard({ recipe, action, index = 0 }: Props) {
         <Typography variant="body2" className="muted recipe-desc">{recipe.description}</Typography>
         <Stack direction="row" spacing={2} className="recipe-meta">
           <span><AccessTimeRoundedIcon fontSize="inherit" /> {formatMinutes(recipe.cookingTime)}</span>
-          <span>{recipe.calories} ккал</span>
+          {recipe.calories !== null && <span>{recipe.calories} ккал</span>}
           <span>{recipe.difficulty}</span>
         </Stack>
         <Link to={`/recipes/${recipe.id}`} className="details-link">Открыть рецепт →</Link>

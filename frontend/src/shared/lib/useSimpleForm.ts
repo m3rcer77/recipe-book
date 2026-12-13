@@ -13,6 +13,7 @@ export function useSimpleForm<T extends Record<string, string>>(
   initial: T,
   validate: (values: T) => Errors<T>,
   onSubmit: (values: T) => Promise<void>,
+  options: { resetOnSuccess?: boolean } = {},
 ) {
   const [values, setValues] = useState<T>(initial)
   const [touched, setTouched] = useState<Partial<Record<keyof T, boolean>>>({})
@@ -43,6 +44,11 @@ export function useSimpleForm<T extends Record<string, string>>(
     setSubmitError(null)
     try {
       await onSubmit(values)
+      if (options.resetOnSuccess) {
+        setValues(initial)
+        setTouched({})
+        setSubmitted(false)
+      }
     } catch (e) {
       setSubmitError(getErrorMessage(e))
     } finally {

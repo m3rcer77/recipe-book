@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import { demoApi as recipesApi } from '../api/demoApi'
+import { recipesApi } from '../api/recipesApi'
 import { getErrorMessage } from '../../../shared/lib/errors'
 import type { LoadStatus } from '../../../shared/lib/types'
 import type { Recipe, RecipeInput } from './types'

@@ -1,5 +1,3 @@
-import type { Category } from '../../category/model/categories'
-
 export const DIFFICULTIES = ['Легко', 'Средне', 'Сложно'] as const
 export type Difficulty = (typeof DIFFICULTIES)[number]
 
@@ -14,14 +12,28 @@ export type Recipe = {
   title: string
   description: string
   emoji: string
-  category: Category
+  categoryId: number
+  /** Название категории */
+  category: string
   /** Время приготовления в минутах */
+  cookingTime: number
+  difficulty: Difficulty
+  calories: number | null
+  /** id автора; null, если автор удалил аккаунт */
+  authorId: number | null
+  ingredients: IngredientItem[]
+  steps: string[]
+}
+
+/** Данные для создания и редактирования рецепта. */
+export type RecipeInput = {
+  title: string
+  description: string
+  emoji: string
+  categoryId: number
   cookingTime: number
   difficulty: Difficulty
   calories: number
   ingredients: IngredientItem[]
   steps: string[]
 }
-
-/** Данные для создания и редактирования рецепта (без id). */
-export type RecipeInput = Omit<Recipe, 'id'>
